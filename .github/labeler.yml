@@ -1,0 +1,17 @@
+backend:
+  - src/**/*
+
+tests:
+  - tests/**/*
+
+ci:
+  - .github/**/*
+
+templates:
+  - templates/**/*
+
+config:
+  - config/**/*
+
+documentation:
+  - '**/*.md'

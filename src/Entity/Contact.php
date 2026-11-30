@@ -58,6 +58,16 @@ class Contact
         return $this;
     }
 
+    public function getFullName(): string
+    {
+        return trim(sprintf('%s %s', $this->firstName ?? '', $this->name ?? ''));
+    }
+
+    public function __toString(): string
+    {
+        return $this->getFullName();
+    }
+
     public function getMessage(): ?string
     {
         return $this->message;
