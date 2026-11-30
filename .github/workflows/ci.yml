@@ -34,10 +34,30 @@ jobs:
     
       - name: Validate composer.json and composer.lock
         run: composer validate --strict
-      
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v3
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress
-      
+
+      - name: Cache Symfony
+        uses: actions/cache@v3
+        with:
+          path: |
+            var/cache
+            public/build
+          key: ${{ runner.os }}-symfony-${{ hashFiles('**/composer.lock') }}
+
       - name: Setup test database
         env:
           DATABASE_URL: mysql://root:root@127.0.0.1:3306/symfony
@@ -56,6 +76,7 @@ jobs:
         uses: codecov/codecov-action@v3
         with:
           file: ./coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
       
       - name: PHPStan Static Analysis
