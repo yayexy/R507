@@ -9,7 +9,13 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.3', '8.4']
+        symfony-version: ['6.4.*', '7.4.*']
+    name: PHP ${{ matrix.php-version }} - Symfony ${{ matrix.symfony-version }}
+
     services:
       mysql:
         image: mysql:8.0
@@ -28,7 +34,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: ${{ matrix.php-version }}
           extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom
           coverage: xdebug
           tools: symfony-cli
@@ -44,12 +50,14 @@ jobs:
         uses: actions/cache@v3
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          key: ${{ runner.os }}-php${{ matrix.php-version }}-sf${{ matrix.symfony-version }}-composer-${{ hashFiles('**/composer.lock') }}
           restore-keys: |
-            ${{ runner.os }}-composer-
+            ${{ runner.os }}-php${{ matrix.php-version }}-sf${{ matrix.symfony-version }}-composer-
 
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-progress
+      - name: Install Symfony ${{ matrix.symfony-version }}
+        run: |
+          sed -i 's/"7\.4\.\*"/"${{ matrix.symfony-version }}"/g' composer.json
+          composer update --prefer-dist --no-progress --no-interaction
 
       - name: Cache Symfony
         uses: actions/cache@v3
@@ -57,7 +65,7 @@ jobs:
           path: |
             var/cache
             public/build
-          key: ${{ runner.os }}-symfony-${{ hashFiles('**/composer.lock') }}
+          key: ${{ runner.os }}-php${{ matrix.php-version }}-sf${{ matrix.symfony-version }}-symfony-${{ hashFiles('**/composer.lock') }}
 
       - name: Setup test database
         env:
@@ -74,6 +82,7 @@ jobs:
           php bin/phpunit --coverage-text --coverage-clover=coverage.xml
       
       - name: Upload coverage to Codecov
+        if: matrix.php-version == '8.4' && matrix.symfony-version == '7.4.*'
         uses: codecov/codecov-action@v3
         with:
           file: ./coverage.xml
