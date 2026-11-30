@@ -27,7 +27,7 @@ class Contact
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(length: 20)]
-    private ?string $status = null;
+    private ?string $status = 'new';
 
     public function getId(): ?int
     {
@@ -56,6 +56,16 @@ class Contact
         $this->name = $name;
 
         return $this;
+    }
+
+    public function getFullName(): string
+    {
+        return trim(sprintf('%s %s', $this->firstName ?? '', $this->name ?? ''));
+    }
+
+    public function __toString(): string
+    {
+        return $this->getFullName();
     }
 
     public function getMessage(): ?string

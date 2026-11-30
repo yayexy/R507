@@ -1,4 +1,6 @@
 {
+    "name": "whoselevenn/r507",
+    "description": "TP2 R507 - Application Symfony de gestion de contacts",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "dev",
@@ -99,6 +101,9 @@
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.1",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "*",
+        "phpstan/phpstan-symfony": "*",
         "phpunit/phpunit": "^11.5",
         "symfony/browser-kit": "7.4.*",
         "symfony/css-selector": "7.4.*",
